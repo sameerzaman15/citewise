@@ -10,6 +10,7 @@ export type SavedRetrieval = {
   threshold: number
   embeddingModel: string
   dimensions: number
+  cachedAnswer?: boolean
 }
 
 export type ActiveDocument = {
@@ -18,6 +19,7 @@ export type ActiveDocument = {
   pages: number | null
   chunks: Chunk[]
   vectors: number[][]
+  queryVectors?: Record<string, number[]>
   embeddingModel: string
   embeddingDimensions: number
   indexedMs: number

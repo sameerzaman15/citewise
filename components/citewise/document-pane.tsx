@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { FileText, Upload } from "lucide-react"
+import { SourcePane } from "@/components/citewise/source-pane"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -14,7 +15,7 @@ import {
 } from "@/lib/copy"
 import { formatBytes, formatSeconds } from "@/lib/format"
 import { SAMPLES } from "@/lib/samples"
-import type { SampleMeta } from "@/lib/types"
+import type { Chunk, SampleMeta } from "@/lib/types"
 
 export type ActiveDocView = {
   name: string
@@ -23,6 +24,7 @@ export type ActiveDocView = {
   embeddingModel: string
   indexedMs: number
   cached: boolean
+  chunks: Chunk[]
 }
 
 export type IndexProgress = {
@@ -37,82 +39,117 @@ export function DocumentPane({
   activeSampleId,
   progress,
   error,
+  citedIds,
+  highlightedId,
   onSample,
   onUpload,
   onQuestion,
   onMouseExample,
+  onSelectChunk,
 }: {
   active: ActiveDocView | null
   activeSampleId?: string
   progress: IndexProgress
   error: string | null
+  citedIds: Set<string>
+  highlightedId: string | null
   onSample: (sample: SampleMeta) => void
   onUpload: (file: File) => void
   onQuestion: (question: string) => void
   onMouseExample: () => void
+  onSelectChunk: (chunkId: string) => void
 }) {
   const [dragOver, setDragOver] = useState(false)
+  const [view, setView] = useState<"samples" | "source">("source")
   const busy = progress.phase === "reading" || progress.phase === "embedding"
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:p-4">
       <div>
-        <h2 className="font-serif text-lg">Documents</h2>
+        <h2 className="font-heading text-lg">Documents</h2>
         <p className="mt-1 text-sm text-muted-foreground">One document at a time. Samples are fictional.</p>
       </div>
 
-      <ul className="grid gap-2">
-        {SAMPLES.map((sample) => (
-          <li key={sample.id}>
-            <Card className={activeSampleId === sample.id ? "ring-2 ring-primary" : undefined}>
-              <CardContent className="grid gap-2 p-3">
-                <button
-                  type="button"
-                  data-testid={`sample-${sample.id}`}
-                  className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() => onSample(sample)}
-                  disabled={busy}
-                >
-                  <span className="flex items-start gap-2">
-                    <FileText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    <span>
-                      <span className="block font-medium leading-snug">{sample.title}</span>
-                      <span className="mt-1 block text-xs text-muted-foreground">
-                        {sample.kind.toUpperCase()} · {formatBytes(sample.bytes)}
-                      </span>
-                    </span>
-                  </span>
-                </button>
-                <p className="text-sm text-muted-foreground">{sample.blurb}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {sample.questions.map((question) => (
-                    <button
-                      key={question}
-                      type="button"
-                      className="rounded-full border border-border bg-background px-2 py-1 text-left text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      onClick={() => onQuestion(question)}
-                      disabled={busy}
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
-                {sample.id === "voltline-catalog" ? (
-                  <Button
+      {active ? (
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          <button
+            type="button"
+            className={`rounded-md px-2 py-1 text-sm ${view === "source" ? "bg-card text-foreground" : "text-muted-foreground"}`}
+            onClick={() => setView("source")}
+          >
+            Source
+          </button>
+          <button
+            type="button"
+            className={`rounded-md px-2 py-1 text-sm ${view === "samples" ? "bg-card text-foreground" : "text-muted-foreground"}`}
+            onClick={() => setView("samples")}
+          >
+            Samples
+          </button>
+        </div>
+      ) : null}
+
+      {active && view === "source" ? (
+        <SourcePane
+          chunks={active.chunks}
+          citedIds={citedIds}
+          highlightedId={highlightedId}
+          onSelect={onSelectChunk}
+        />
+      ) : (
+        <ul className="grid gap-2">
+          {SAMPLES.map((sample) => (
+            <li key={sample.id}>
+              <Card className={activeSampleId === sample.id ? "ring-2 ring-primary" : undefined}>
+                <CardContent className="grid gap-2 p-3">
+                  <button
                     type="button"
-                    variant="secondary"
-                    className="h-auto whitespace-normal py-2 text-left"
-                    onClick={onMouseExample}
+                    data-testid={`sample-${sample.id}`}
+                    className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => onSample(sample)}
                     disabled={busy}
                   >
-                    Try the classic example: {MOUSE_QUERY}
-                  </Button>
-                ) : null}
-              </CardContent>
-            </Card>
-          </li>
-        ))}
-      </ul>
+                    <span className="flex items-start gap-2">
+                      <FileText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      <span>
+                        <span className="block font-medium leading-snug">{sample.title}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {sample.kind.toUpperCase()} · {formatBytes(sample.bytes)}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <p className="text-sm text-muted-foreground">{sample.blurb}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sample.questions.map((question) => (
+                      <button
+                        key={question}
+                        type="button"
+                        className="rounded-full border border-border bg-background px-2 py-1 text-left text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={() => onQuestion(question)}
+                        disabled={busy}
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
+                  {sample.id === "voltline-catalog" ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-auto whitespace-normal py-2 text-left"
+                      onClick={onMouseExample}
+                      disabled={busy}
+                    >
+                      Try the classic example: {MOUSE_QUERY}
+                    </Button>
+                  ) : null}
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div
         className={`rounded-lg border border-dashed p-3 ${dragOver ? "border-primary bg-accent" : "border-border bg-card"}`}
@@ -196,7 +233,6 @@ export function DocumentPane({
           </CardContent>
         </Card>
       ) : null}
-
     </div>
   )
 }

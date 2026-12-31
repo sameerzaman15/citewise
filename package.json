@@ -10,9 +10,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "screenshots": "playwright test e2e/screenshots.spec.ts",
+    "eval": "tsx scripts/run-eval.ts",
+    "index:samples": "tsx scripts/build-sample-index.ts",
     "handbook": "tsx scripts/make-handbook-pdf.ts",
     "postinstall": "node scripts/copy-ort-wasm.mjs"
   },

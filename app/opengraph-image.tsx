@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "Citewise concept demo: chat with a document and see the cited passages."
+export const alt = "Citewise concept demo: citation-grounded document Q&A."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -14,19 +14,19 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#FAF8F3",
-          color: "#1C1917",
+          background: "#07090D",
+          color: "#F3F5F8",
           padding: "64px",
         }}
       >
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, color: "#4338CA" }}>CONCEPT DEMO</div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, color: "#38BDF8" }}>CONCEPT DEMO</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 92, fontFamily: "Georgia" }}>Citewise</div>
-          <div style={{ display: "flex", marginTop: 16, fontSize: 32, maxWidth: 820, lineHeight: 1.35 }}>
+          <div style={{ display: "flex", fontSize: 92 }}>Citewise</div>
+          <div style={{ display: "flex", marginTop: 16, fontSize: 32, maxWidth: 860, lineHeight: 1.35 }}>
             Ask a document a question. See the passages, the scores, and the citations.
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 22 }}>A portfolio demo by Sameer Zaman</div>
+        <div style={{ display: "flex", fontSize: 22, color: "#9AA6B8" }}>A portfolio demo by Sameer Zaman</div>
       </div>
     ),
     { ...size },

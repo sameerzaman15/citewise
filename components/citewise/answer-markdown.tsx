@@ -30,9 +30,9 @@ export function AnswerMarkdown({
         li: ({ children }) => <li>{render(children)}</li>,
         strong: ({ children }) => <strong className="font-semibold">{render(children)}</strong>,
         em: ({ children }) => <em>{render(children)}</em>,
-        h1: ({ children }) => <h3 className="mt-3 mb-1 font-serif text-lg">{render(children)}</h3>,
-        h2: ({ children }) => <h3 className="mt-3 mb-1 font-serif text-lg">{render(children)}</h3>,
-        h3: ({ children }) => <h3 className="mt-3 mb-1 font-serif text-base">{render(children)}</h3>,
+        h1: ({ children }) => <h3 className="mt-3 mb-1 font-heading text-lg">{render(children)}</h3>,
+        h2: ({ children }) => <h3 className="mt-3 mb-1 font-heading text-lg">{render(children)}</h3>,
+        h3: ({ children }) => <h3 className="mt-3 mb-1 font-heading text-base">{render(children)}</h3>,
         blockquote: ({ children }) => (
           <blockquote className="my-2 border-l-2 border-primary/40 pl-3 text-muted-foreground">{children}</blockquote>
         ),
@@ -105,7 +105,7 @@ function CiteChip({
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">
         <p className="mb-1 font-mono text-[11px] text-muted-foreground">{page}</p>
-        <p className="font-serif text-sm leading-snug">{excerpt}</p>
+        <p className="text-sm leading-snug">{excerpt}</p>
       </TooltipContent>
     </Tooltip>
   )

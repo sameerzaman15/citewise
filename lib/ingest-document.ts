@@ -4,6 +4,7 @@ import { chunkDocument } from "@/lib/chunk"
 import { hashText } from "@/lib/hash"
 import { parseDocument, DocumentError } from "@/lib/parse-document"
 import { readSampleCache, writeSampleCache } from "@/lib/sample-cache"
+import { readSampleIndex } from "@/lib/sample-index"
 import { sampleById } from "@/lib/samples"
 import { getPublicStatus, embedTexts } from "@/lib/ai/providers"
 import type { IngestPayload } from "@/lib/types"
@@ -44,7 +45,7 @@ export async function ingestBytes(input: {
     const cached = readSampleCache(cacheKey)
     if (cached && (!status.embeddingProvider || cached.model === status.embeddingModel)) {
       const vectors = cached.vectors ?? null
-      if (status.embeddingProvider === "browser" || vectors) {
+      if (vectors) {
         return {
           name: cached.name,
           sampleId: input.sampleId,
@@ -53,6 +54,7 @@ export async function ingestBytes(input: {
           hash: hashText(cached.chunks.map((chunk) => chunk.text).join("\n")),
           chunks: cached.chunks,
           vectors,
+          queryVectors: cached.queryVectors,
           embeddingProvider: status.embeddingProvider,
           embeddingModel: status.embeddingModel,
           embeddingDimensions: vectors?.[0]?.length ?? status.embeddingDimensions,
@@ -73,11 +75,22 @@ export async function ingestBytes(input: {
   const chunkMs = Date.now() - chunkStarted
 
   let vectors: number[][] | null = null
+  let queryVectors: Record<string, number[]> | undefined
   let embedMs = 0
   if (status.embeddingProvider === "openai") {
     const embedStarted = Date.now()
     vectors = await embedTexts(chunks.map((chunk) => chunk.text))
     embedMs = Date.now() - embedStarted
+  } else if (input.sampleId) {
+    const shipped = readSampleIndex(input.sampleId)
+    const sameChunks =
+      shipped &&
+      shipped.chunks.length === chunks.length &&
+      shipped.chunks.every((chunk, index) => chunk.text === chunks[index]?.text)
+    if (shipped && sameChunks) {
+      vectors = shipped.vectors
+      queryVectors = shipped.queryVectors
+    }
   }
 
   const result: IngestResult = {
@@ -88,6 +101,7 @@ export async function ingestBytes(input: {
     hash: hashText(chunks.map((chunk) => chunk.text).join("\n")),
     chunks,
     vectors,
+    queryVectors,
     embeddingProvider: status.embeddingProvider,
     embeddingModel: status.embeddingModel,
     embeddingDimensions: vectors?.[0]?.length ?? status.embeddingDimensions,
@@ -99,6 +113,7 @@ export async function ingestBytes(input: {
     writeSampleCache(cacheKey, {
       chunks,
       vectors: vectors ?? undefined,
+      queryVectors,
       model: status.embeddingModel,
       pages: parsed.pageCount,
       charCount: parsed.charCount,

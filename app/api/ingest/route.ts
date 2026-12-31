@@ -10,12 +10,12 @@ export const dynamic = "force-dynamic"
 const MAX_BYTES = 4 * 1024 * 1024
 
 export async function POST(request: Request) {
-  const limited = await enforceRateLimit(request, "ingest")
-  if (limited) return limited
-
   try {
     const contentType = request.headers.get("content-type") ?? ""
     if (contentType.includes("multipart/form-data")) {
+      const limited = await enforceRateLimit(request, "ingest")
+      if (limited) return limited
+
       const form = await request.formData()
       const file = form.get("file")
       if (!(file instanceof File)) {

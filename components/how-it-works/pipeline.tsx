@@ -1,55 +1,29 @@
-"use client"
-
-import { useEffect, useRef, useState } from "react"
-
-const STEPS = ["Upload", "Parse", "Chunk", "Embed", "Retrieve", "Answer"]
-
 export function Pipeline() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setVisible(true)
-      },
-      { threshold: 0.4 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+  const steps = [
+    { name: "Parse", detail: "PDF, TXT, MD" },
+    { name: "Chunk", detail: "Passages + pages" },
+    { name: "Embed", detail: "MiniLM vectors" },
+    { name: "Retrieve", detail: "Cosine + threshold" },
+    { name: "Cite", detail: "Stream [1] [2]" },
+  ]
 
   return (
-    <div ref={ref} className="overflow-x-auto" aria-label="Indexing pipeline">
-      <svg viewBox="0 0 920 120" className="h-28 w-full min-w-[640px]" role="img">
-        <title>Upload, parse, chunk, embed, retrieve, then answer with citations</title>
-        {STEPS.map((step, index) => {
-          const x = 20 + index * 150
-          return (
-            <g key={step}>
-              {index < STEPS.length - 1 ? (
-                <line
-                  x1={x + 108}
-                  y1={46}
-                  x2={x + 142}
-                  y2={46}
-                  stroke="#4338CA"
-                  strokeWidth="2"
-                  strokeDasharray="40"
-                  strokeDashoffset={visible ? 0 : 40}
-                  style={{ transition: "stroke-dashoffset 700ms ease" }}
-                />
-              ) : null}
-              <rect x={x} y={22} width={108} height={48} rx={10} fill="#FFFFFF" stroke="#4338CA" />
-              <text x={x + 54} y={51} textAnchor="middle" fontSize="14" fill="#1C1917" fontFamily="Georgia, serif">
-                {step}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
+    <div className="overflow-x-auto" aria-label="Indexing pipeline">
+      <ol className="flex min-w-[640px] items-stretch gap-2">
+        {steps.map((step, index) => (
+          <li key={step.name} className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex min-h-20 flex-1 flex-col justify-center rounded-xl border border-primary/50 bg-background px-3 py-3">
+              <p className="font-heading text-sm text-foreground">{step.name}</p>
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground">{step.detail}</p>
+            </div>
+            {index < steps.length - 1 ? (
+              <span className="font-mono text-primary" aria-hidden>
+                →
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

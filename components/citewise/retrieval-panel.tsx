@@ -52,7 +52,7 @@ export function RetrievalPanel({
     <section className="flex h-full min-h-0 min-w-0 flex-col" aria-label="What the AI read" data-testid="retrieval-panel">
       <div className="flex items-start justify-between gap-2 border-b border-border px-3 py-3">
         <div className="min-w-0">
-          <h2 className="font-serif text-lg">What the AI read</h2>
+          <h2 className="font-heading text-lg">What the AI read</h2>
           <p className="break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
             {panel?.query ? panel.query : "Ask a question to see the passages."}
           </p>
@@ -86,7 +86,14 @@ export function RetrievalPanel({
           <p className="px-1 py-6 text-sm text-muted-foreground">
             Retrieved passages show up here with a similarity score, a page label, and the text the model was given.
           </p>
-        ) : mode === "compare" ? (
+        ) : (
+          <p className="mb-2 rounded-md border border-border bg-muted/50 px-2 py-1.5 font-mono text-[11px] text-muted-foreground" data-testid="threshold-decision">
+            {panel.belowThreshold
+              ? `No passage cleared ${panel.threshold.toFixed(2)}. The model is not called.`
+              : `Top score ${panel.semantic[0] ? panel.semantic[0].score.toFixed(3) : "n/a"} cleared ${panel.threshold.toFixed(2)}.`}
+          </p>
+        )}
+        {!panel ? null : mode === "compare" ? (
           <CompareView panel={panel} highlightedId={highlightedId} citedIds={citedIds} />
         ) : mode === "keyword" ? (
           <KeywordList chunks={panel.keyword} />
@@ -160,7 +167,7 @@ function CompareView({
   const top = panel.semantic[0]
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="grid min-w-0 grid-cols-2 gap-2">
+      <div className="grid min-w-0 grid-cols-1 gap-2">
         <div className="min-w-0 rounded-lg border border-border p-2">
           <p className="text-xs text-muted-foreground">{KEYWORD_LABEL}</p>
           <p className="mt-1 font-mono text-3xl tabular-nums" data-testid="keyword-count">
@@ -202,7 +209,7 @@ function KeywordList({ chunks, compact = false }: { chunks: Chunk[]; compact?: b
       {chunks.slice(0, 8).map((chunk) => (
         <li key={chunk.id} className="min-w-0 rounded-md bg-muted px-2 py-1.5 text-sm">
           <ChunkLabel chunk={chunk} />
-          <p className="mt-1 line-clamp-3 break-words font-serif leading-snug [overflow-wrap:anywhere]">{chunk.text}</p>
+          <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words leading-snug [overflow-wrap:anywhere]">{chunk.text}</p>
         </li>
       ))}
     </ul>
@@ -273,7 +280,7 @@ function SemanticRow({
       data-testid={lead ? "semantic-top" : undefined}
       className={cn(
         "min-w-0 scroll-mt-3 rounded-lg border border-border bg-card p-2",
-        cited && "border-l-4 border-l-[#FDE68A]",
+        cited && "border-l-4 border-l-cited",
         highlighted && "ring-2 ring-primary",
         muted && "opacity-70",
       )}
@@ -283,16 +290,16 @@ function SemanticRow({
         <span className="font-mono text-sm tabular-nums">{formatScore(hit.score)}</span>
         {cited ? <Badge>Cited</Badge> : null}
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700" aria-hidden>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div
-          className={cn("h-full rounded-full", muted ? "bg-stone-400" : "bg-primary")}
+          className={cn("h-full rounded-full", muted ? "bg-muted-foreground" : "bg-primary")}
           style={{ width: `${Math.max(2, Math.min(100, hit.score * 100))}%` }}
         />
       </div>
       <div className="mt-2">
         <ChunkLabel chunk={hit.chunk} />
       </div>
-      <p className={cn("mt-1 break-words font-serif text-sm leading-snug [overflow-wrap:anywhere]", !open && "line-clamp-3")}>
+      <p className={cn("mt-1 whitespace-pre-wrap break-words text-sm leading-snug [overflow-wrap:anywhere]", !open && "line-clamp-3")}>
         {parts.map((part, index) =>
           part.match ? (
             <mark key={index} className="rounded-sm bg-highlight px-0.5 text-inherit">

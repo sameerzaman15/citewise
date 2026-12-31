@@ -3,6 +3,7 @@ import type { Chunk } from "@/lib/types"
 export type SessionIndex = {
   chunks: Chunk[]
   vectors: number[][]
+  queryVectors?: Record<string, number[]>
   model: string
   dimensions: number
   pages: number | null

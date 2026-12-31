@@ -24,10 +24,14 @@ import { messageFromChatResponse, presentChatError } from "@/lib/ai/model-error"
 import { parseCitationNumbers } from "@/lib/citations"
 import { embedWithBrowser, ensureBrowserModel, onEmbedEvent } from "@/lib/client/browser-embed"
 import { readSampleSession, writeSessionIndex } from "@/lib/client/session-index"
+import { findDemoAnswer } from "@/lib/demo-answers"
 import {
   MOUSE_QUERY,
   NOT_FOUND_ANSWER,
   PORTFOLIO_LINE,
+  SHOWCASE_QUESTION,
+  SHOWCASE_SAMPLE_ID,
+  VALUE_PROP,
 } from "@/lib/copy"
 import { keywordSearch } from "@/lib/keyword-search"
 import { SAMPLES } from "@/lib/samples"
@@ -57,6 +61,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
   const pendingAction = useRef<(() => void) | null>(null)
   const queryVectorRef = useRef<number[] | null>(null)
   const chatFailedRef = useRef(false)
+  const bootedRef = useRef(false)
   const latestRef = useRef({
     context: [] as ContextPassage[],
     doc: null as ActiveDocument | null,
@@ -171,6 +176,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       pages: payload.pages,
       chunks: payload.chunks,
       vectors,
+      queryVectors: payload.queryVectors,
       embeddingModel: model,
       embeddingDimensions: dimensions,
       indexedMs: performance.now() - started,
@@ -181,6 +187,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       {
         chunks: active.chunks,
         vectors: active.vectors,
+        queryVectors: active.queryVectors,
         model: active.embeddingModel,
         dimensions: active.embeddingDimensions,
         pages: active.pages,
@@ -209,6 +216,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       pages: cached.pages,
       chunks: cached.chunks,
       vectors: cached.vectors,
+      queryVectors: cached.queryVectors,
       embeddingModel: cached.model,
       embeddingDimensions: cached.dimensions,
       indexedMs: performance.now() - started,
@@ -322,7 +330,11 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     const started = performance.now()
     let vector = queryVectorRef.current
     const sameQuestion = panel?.query === query && vector
-    if (!sameQuestion || !vector) {
+    const shipped = active.queryVectors?.[query]
+    if (shipped) {
+      vector = shipped
+      queryVectorRef.current = vector
+    } else if (!sameQuestion || !vector) {
       if (status.embeddingProvider === "openai") {
         const response = await fetch("/api/embed", {
           method: "POST",
@@ -344,6 +356,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       if (!vector) throw new Error("Could not embed the question.")
       queryVectorRef.current = vector
     }
+    if (!vector) throw new Error("Could not embed the question.")
     const saved = searchCurrent(query, vector, latestRef.current.topK, latestRef.current.threshold)
     saved.latencyMs += performance.now() - started
     publish(saved, nextMode)
@@ -357,6 +370,14 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     setRetrievals((current) => ({ ...current, [assistant.id]: saved }))
   }
 
+  function answerFromCache(question: string, saved: SavedRetrieval, cachedAnswer: boolean) {
+    const demo = findDemoAnswer(latestRef.current.doc?.sampleId, question)
+    if (!demo) return false
+    applyLocalAnswer(question, demo.answer, { ...saved, cachedAnswer })
+    setMobileTab("chat")
+    return true
+  }
+
   async function ask(question: string, options?: { compare?: boolean }): Promise<boolean> {
     if (!latestRef.current.doc) {
       setError("Choose a document first.")
@@ -365,7 +386,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     }
     setError(null)
     try {
-      const saved = await retrieve(question, options?.compare ? "compare" : undefined)
+      const saved = await retrieve(question, options?.compare ? "compare" : "semantic")
       if (options?.compare) setMobileTab("sources")
       const passages = saved.belowThreshold
         ? []
@@ -375,7 +396,9 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
         return true
       }
       if (!status.chatEnabled) {
+        if (answerFromCache(question, saved, true)) return true
         if (!options?.compare) setMobileTab("sources")
+        setError("No cached answer for that question. Retrieval still ran. Add a chat key for live answers.")
         return true
       }
       latestRef.current.context = passages.map((hit, index) => ({
@@ -388,6 +411,14 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       latestRef.current.pending = saved
       chatFailedRef.current = false
       await chat.sendMessage({ text: question })
+      if (chatFailedRef.current) {
+        chat.setMessages((current) => {
+          const next = [...current]
+          if (next.at(-1)?.role === "user") next.pop()
+          return next
+        })
+        if (answerFromCache(question, saved, true)) return true
+      }
       setMobileTab("chat")
       return !chatFailedRef.current
     } catch (caught) {
@@ -418,32 +449,67 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     }
   }
 
+  useEffect(() => {
+    if (bootedRef.current) return
+    bootedRef.current = true
+    void (async () => {
+      await openSample(SHOWCASE_SAMPLE_ID, () => {
+        void ask(SHOWCASE_QUESTION)
+      })
+      if (status.embeddingProvider === "browser") {
+        void ensureBrowserModel().catch(() => {
+          // Custom questions still show a clear error if the model cannot load.
+        })
+      }
+    })()
+    // Boot once on first mount. ask and openSample close over current state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-end sm:justify-between sm:px-6 max-lg:max-h-[38dvh] max-lg:overflow-y-auto">
+      <div className="citewise-grid flex shrink-0 flex-col gap-2 border-b border-border px-4 py-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:px-6 sm:py-3 max-lg:max-h-[28dvh] max-lg:overflow-y-auto">
         <div className="min-w-0">
-          <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">Citewise</h1>
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground sm:text-base">
-            Ask questions about a PDF or text file and get streamed answers that cite the passages they came from.
-          </p>
+          <p className="font-mono text-[11px] tracking-[0.18em] text-primary uppercase">Citation-grounded RAG</p>
+          <h1 className="mt-1 font-heading text-2xl tracking-tight sm:text-4xl">Citewise</h1>
+          <p className="mt-1 hidden max-w-xl text-sm text-muted-foreground sm:block sm:text-base">{VALUE_PROP}</p>
           <p className="mt-1 text-sm text-muted-foreground">{PORTFOLIO_LINE}</p>
         </div>
-        <Button
-          type="button"
-          data-testid="mouse-example"
-          className="h-auto whitespace-normal py-2"
-          onClick={() => {
-            const run = () => {
-              void openSample("voltline-catalog", () => {
-                void ask(MOUSE_QUERY, { compare: true })
-              })
-            }
-            if (latestRef.current.doc && latestRef.current.doc.sampleId !== "voltline-catalog") guardSwitch(run)
-            else run()
-          }}
-        >
-          Try the classic example: {MOUSE_QUERY}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            data-testid="showcase-question"
+            className="h-auto whitespace-normal py-2"
+            onClick={() => {
+              const run = () => {
+                void openSample(SHOWCASE_SAMPLE_ID, () => {
+                  void ask(SHOWCASE_QUESTION)
+                })
+              }
+              if (latestRef.current.doc && latestRef.current.doc.sampleId !== SHOWCASE_SAMPLE_ID) guardSwitch(run)
+              else run()
+            }}
+          >
+            {SHOWCASE_QUESTION}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="mouse-example"
+            className="h-auto whitespace-normal py-2"
+            onClick={() => {
+              const run = () => {
+                void openSample("voltline-catalog", () => {
+                  void ask(MOUSE_QUERY, { compare: true })
+                })
+              }
+              if (latestRef.current.doc && latestRef.current.doc.sampleId !== "voltline-catalog") guardSwitch(run)
+              else run()
+            }}
+          >
+            Compare: {MOUSE_QUERY}
+          </Button>
+        </div>
       </div>
 
       <Tabs
@@ -472,12 +538,19 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
                     embeddingModel: doc.embeddingModel,
                     indexedMs: doc.indexedMs,
                     cached: doc.cached,
+                    chunks: doc.chunks,
                   }
                 : null
             }
             activeSampleId={doc?.sampleId}
             progress={progress}
             error={error}
+            citedIds={citedIds}
+            highlightedId={highlightedId}
+            onSelectChunk={(chunkId) => {
+              setHighlightedId(chunkId)
+              setMobileTab("sources")
+            }}
             onSample={(sample) => {
               const run = () => {
                 void openSample(sample.id)
@@ -546,7 +619,15 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
               const chunkId = saved?.semantic[n - 1]?.chunk.id
               if (chunkId) {
                 setHighlightedId(chunkId)
-                setMobileTab("sources")
+                setMobileTab("document")
+                requestAnimationFrame(() => {
+                  for (const id of [`source-${chunkId}`, `chunk-${chunkId}`]) {
+                    const node = document.getElementById(id)
+                    const pane = node?.closest(".overflow-y-auto")
+                    if (!(node instanceof HTMLElement) || !(pane instanceof HTMLElement)) continue
+                    pane.scrollTop += node.getBoundingClientRect().top - pane.getBoundingClientRect().top - 12
+                  }
+                })
               }
             }}
             onOpenSources={(messageId) => {
