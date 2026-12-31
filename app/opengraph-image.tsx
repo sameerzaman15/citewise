@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "Citewise concept demo: citation-grounded document Q&A."
+export const alt = "Citewise: ask any document, check every citation."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -26,7 +26,7 @@ export default function OpenGraphImage() {
             Ask a document a question. See the passages, the scores, and the citations.
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 22, color: "#9AA6B8" }}>A portfolio demo by Sameer Zaman</div>
+        <div style={{ display: "flex", fontSize: 22, color: "#9AA6B8" }}>Ask any document. Check every citation.</div>
       </div>
     ),
     { ...size },

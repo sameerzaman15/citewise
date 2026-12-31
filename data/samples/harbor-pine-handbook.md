@@ -1,6 +1,6 @@
 # Harbor & Pine Studio employee handbook
 
-Harbor & Pine Studio is a fictional photography studio. This handbook is sample text for a portfolio demo. It is not a real policy, and it does not describe a real employer.
+Harbor & Pine Studio is a photography studio. This handbook is the studio employee policy.
 
 ## Welcome
 
@@ -164,4 +164,4 @@ A hard week is not a review. If a job went badly, debrief it while the notes are
 
 People grow at different speeds here. A photographer who wants to produce, or a producer who wants to shoot, can try a small job with a partner. The partner is there to catch the miss, not to grade you. Tell us if the try should become the job.
 
-When you leave Harbor & Pine, we will write a simple confirmation of your dates and your role. Portfolio use of client work follows the client agreement, which is often "ask first." We will help you ask. We will not promise a client will say yes.
+When you leave Harbor & Pine, we will write a simple confirmation of your dates and your role. Use of client work in your own collection follows the client agreement, which is often "ask first." We will help you ask. We will not promise a client will say yes.

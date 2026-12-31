@@ -1,5 +1,5 @@
 import { APICallError } from "ai"
-import { DEMO_BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
+import { BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
 
 export const MODEL_UNAVAILABLE_MESSAGE = "The model could not answer just now. Try again in a moment."
 
@@ -50,7 +50,7 @@ export function isProviderRateLimit(error: unknown): boolean {
 
 export function messageForModelError(error: unknown): string {
   if (statusCodeOf(error) === 401) return INVALID_KEY_MESSAGE
-  if (isProviderRateLimit(error)) return DEMO_BUSY_MESSAGE
+  if (isProviderRateLimit(error)) return BUSY_MESSAGE
   return MODEL_UNAVAILABLE_MESSAGE
 }
 
@@ -60,7 +60,7 @@ export function messageFromChatResponse(status: number, payload: unknown): strin
   if (record?.code === "RATE_LIMITED" && typeof record.message === "string" && record.message) {
     return record.message
   }
-  if (status === 429) return DEMO_BUSY_MESSAGE
+  if (status === 429) return BUSY_MESSAGE
   if (record && typeof record.message === "string" && record.message) {
     return presentChatError(record.message) ?? record.message
   }
@@ -73,9 +73,9 @@ export function messageFromChatResponse(status: number, payload: unknown): strin
 
 export function presentChatError(message: string | null | undefined): string | null {
   if (!message) return null
-  if (message === DEMO_BUSY_MESSAGE) return message
+  if (message === BUSY_MESSAGE) return message
   if (/rate limit|rate_limit_exceeded|too many requests|tokens per minute/i.test(message)) {
-    return DEMO_BUSY_MESSAGE
+    return BUSY_MESSAGE
   }
   return message
 }

@@ -1,7 +1,7 @@
 import { APICallError, streamText } from "ai"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { POST } from "@/app/api/chat/route"
-import { DEMO_BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
+import { BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
 import { resetRateLimitsForTests } from "@/lib/rate-limit"
 
 vi.mock("ai", async (importOriginal) => {
@@ -77,7 +77,7 @@ describe("Groq rate limit responses", () => {
     const body = (await response.json()) as { code: string; message: string }
     expect(body).toEqual({
       code: "PROVIDER_RATE_LIMIT",
-      message: DEMO_BUSY_MESSAGE,
+      message: BUSY_MESSAGE,
     })
   })
 
@@ -96,7 +96,7 @@ describe("Groq rate limit responses", () => {
     const response = await POST(chatRequest("203.0.113.51"))
     expect(response.status).toBe(200)
     const text = await response.text()
-    expect(text).toContain(DEMO_BUSY_MESSAGE)
+    expect(text).toContain(BUSY_MESSAGE)
     expect(text).not.toContain("rate_limit_exceeded")
   })
 

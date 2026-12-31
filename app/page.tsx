@@ -52,9 +52,7 @@ export default function LandingPage() {
               Citewise retrieves the closest passages first, then answers only from those passages. You see the
               score, the page, and the source text beside the reply.
             </p>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Portfolio product by Sameer Zaman. Sample documents and companies are fictional.
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">Try it with a sample document.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild className="h-10 px-4">
                 <Link href="/app">Try it now</Link>

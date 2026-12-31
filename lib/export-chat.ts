@@ -13,8 +13,6 @@ export function exportChatMarkdown(input: {
     "",
     `Document: ${input.documentLabel}`,
     "",
-    "Sample documents in this product are fictional.",
-    "",
   ]
   for (const message of input.messages) {
     lines.push(message.role === "user" ? "## Question" : "## Answer")

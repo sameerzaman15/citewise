@@ -7,7 +7,7 @@ export const SAMPLES: SampleMeta[] = [
     fileName: "voltline-catalog.txt",
     kind: "txt",
     bytes: 14432,
-    blurb: "Fictional catalog of mice, keyboards, displays, and cables.",
+    blurb: "Catalog of mice, keyboards, displays, and cables.",
     questions: [
       "Which wireless mouse is made for travel?",
       "What does the Voltline Line mouse connect with?",
@@ -18,8 +18,8 @@ export const SAMPLES: SampleMeta[] = [
     title: "Harbor & Pine Studio employee handbook",
     fileName: "harbor-pine-handbook.pdf",
     kind: "pdf",
-    bytes: 18615,
-    blurb: "Fictional handbook covering remote work, leave, and security.",
+    bytes: 18467,
+    blurb: "Handbook covering remote work, leave, and security.",
     questions: [
       "Can I work from another country for a month?",
       "How much parental leave do I get?",
@@ -30,8 +30,8 @@ export const SAMPLES: SampleMeta[] = [
     title: "Tidewatch help center",
     fileName: "tidewatch-help-center.txt",
     kind: "txt",
-    bytes: 5375,
-    blurb: "Help docs for a fictional uptime monitor: checks, alerts, status pages, billing.",
+    bytes: 5285,
+    blurb: "Help docs for an uptime monitor: checks, alerts, status pages, billing.",
     questions: [
       "How do status pages stay updated?",
       "What happens when a monitor fails?",

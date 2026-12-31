@@ -138,7 +138,7 @@ async function main() {
 
   doc.setTitle("Harbor & Pine Studio employee handbook")
   doc.setAuthor("Harbor & Pine Studio")
-  doc.setSubject("Fictional employee handbook for the Citewise demo")
+  doc.setSubject("Harbor & Pine Studio employee handbook")
   const bytes = await doc.save()
   await writeFile(outputPath, bytes)
   console.log(`Wrote ${outputPath} (${count} pages, ${bytes.length} bytes)`)

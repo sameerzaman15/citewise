@@ -1,6 +1,6 @@
 # Tidewatch help center
 
-Tidewatch is a fictional uptime monitor for small software teams. It checks whether your site answers, tells you when it does not, and hosts a status page your customers can read. This help center is sample text for a portfolio demo. The company is not real.
+Tidewatch is an uptime monitor for small software teams. It checks whether your site answers, tells you when it does not, and hosts a status page your customers can read.
 
 ## Monitors
 
@@ -48,4 +48,4 @@ Payment is by card. A failed charge retries for four days and then pauses alerts
 
 Cancel anytime. The workspace stays readable until the end of the paid period. After that, monitors stop and the status page returns a simple closed notice. Export the incident history as CSV before the period ends if you need it for a review.
 
-Taxes are calculated from the billing address. If a finance tool needs a purchase order number on the invoice, add it under Billing details. The next invoice will show it. We do not renegotiate a fictional price list inside this demo document.
+Taxes are calculated from the billing address. If a finance tool needs a purchase order number on the invoice, add it under Billing details. The next invoice will show it. We do not renegotiate a published price list inside this help center.

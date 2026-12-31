@@ -77,7 +77,7 @@ export function DocumentPane({
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:p-4">
       <div>
         <h2 className="font-heading text-lg">Documents</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Library stays in this browser. Samples are fictional.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Library stays in this browser. Try it with a sample document.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">

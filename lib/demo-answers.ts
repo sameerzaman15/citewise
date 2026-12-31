@@ -7,7 +7,7 @@ export type DemoAnswer = {
 }
 
 /**
- * Cited answers for the fictional samples. Used when no chat key is set, or
+ * Cited answers for the sample documents. Used when no chat key is set, or
  * when the live model fails on a known sample question. Citations refer to
  * the passages retrieval returns for that question, not to invented sources.
  */

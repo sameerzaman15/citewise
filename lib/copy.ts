@@ -1,9 +1,5 @@
 export const NO_KEY_BANNER =
-  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
-
-export const CACHED_ANSWER_NOTE = "Instant demo answer"
-
-export const FALLBACK_ANSWER_NOTE = "Instant demo answer"
+  "Live answers are unavailable right now. Sample questions still return a cited answer."
 
 export const NO_LIVE_ANSWER =
   "That question needs a live answer. Try one of the sample questions, or ask again in a moment."
@@ -18,15 +14,14 @@ export const VALUE_PROP =
   "Ask a document a question. Every answer cites the exact passage, score, and page it came from."
 
 export const INVALID_KEY_MESSAGE =
-  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
+  "Live answers are unavailable right now. Sample questions still return a cited answer."
 
-export const DEMO_BUSY_MESSAGE = "The demo is busy right now. Please try again in a few seconds."
+export const BUSY_MESSAGE = "Citewise is busy right now. Please try again in a few seconds."
 
 export const PRIVACY_NOTE =
   "Files stay in this browser library and are not sent to a Citewise account. Don't upload confidential documents."
 
-export const OCR_ERROR =
-  "This PDF has no selectable text. OCR is out of scope for this demo."
+export const OCR_ERROR = "This PDF has no selectable text. Scanned pages are not supported."
 
 export const FILE_TOO_LARGE = "This file is over the 4 MB limit."
 
@@ -43,10 +38,9 @@ export const MOUSE_QUERY = "mouse without cable"
 export const COMPARE_EXPLAINER =
   "Keyword search needs your exact words. Semantic search matches meaning, so 'without cable' finds 'wireless'."
 
-export const PORTFOLIO_LINE =
-  "A portfolio demo by Sameer Zaman. Sample documents and companies are fictional."
+export const SAMPLE_LINE = "Try it with a sample document"
 
-export const FOOTER_NOTE = "Concept demo. Sample documents are fictional."
+export const FOOTER_NOTE = "Try it with a sample document"
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 export const MAX_PAGES = 50
@@ -67,9 +61,9 @@ export function rateLimitMessage(
 ): string {
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60))
   const unit = minutes === 1 ? "minute" : "minutes"
-  return `You've reached the demo limit (${limit} ${noun} per ${windowMinutes} minutes). Try again in ${minutes} ${unit}.`
+  return `You've reached the limit (${limit} ${noun} per ${windowMinutes} minutes). Try again in ${minutes} ${unit}.`
 }
 
 export function dailyCapMessage(): string {
-  return "You've reached the demo's daily question limit. Try again tomorrow."
+  return "You've reached today's question limit. Try again tomorrow."
 }

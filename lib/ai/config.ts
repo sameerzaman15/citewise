@@ -44,7 +44,7 @@ export function embeddingDimensionsFor(model: string): number {
   return OPENAI_EMBED_DIMS
 }
 
-/** Default minimum cosine score. Tuned per model family, never a fixed demo score. */
+/** Default minimum cosine score. Tuned per model family. */
 export function defaultThreshold(model: string): number {
   if (model.includes("MiniLM") || model.includes("minilm")) return 0.32
   return 0.3
