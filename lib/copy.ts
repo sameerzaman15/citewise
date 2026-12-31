@@ -1,10 +1,24 @@
 export const NO_KEY_BANNER =
-  "This demo is running without an AI key, so answers are turned off. Retrieval and the keyword vs semantic comparison still work. Site owner: add OPENAI_API_KEY or GROQ_API_KEY in Vercel, then redeploy."
+  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
+
+export const CACHED_ANSWER_NOTE = "Instant demo answer"
+
+export const FALLBACK_ANSWER_NOTE = "Instant demo answer"
+
+export const NO_LIVE_ANSWER =
+  "That question needs a live answer. Try one of the sample questions, or ask again in a moment."
 
 export const NOT_FOUND_ANSWER = "I couldn't find that in this document."
 
+export const SHOWCASE_SAMPLE_ID = "voltline-catalog"
+
+export const SHOWCASE_QUESTION = "Which wireless mouse is made for travel?"
+
+export const VALUE_PROP =
+  "Ask a document a question. Every answer cites the exact passage, score, and page it came from."
+
 export const INVALID_KEY_MESSAGE =
-  "The configured AI key was rejected. Check the key in your environment variables."
+  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
 
 export const DEMO_BUSY_MESSAGE = "The demo is busy right now. Please try again in a few seconds."
 
@@ -30,7 +44,7 @@ export const COMPARE_EXPLAINER =
   "Keyword search needs your exact words. Semantic search matches meaning, so 'without cable' finds 'wireless'."
 
 export const PORTFOLIO_LINE =
-  "A portfolio demo by Sameer Zaman. Sample documents are fictional."
+  "A portfolio demo by Sameer Zaman. Sample documents and companies are fictional."
 
 export const FOOTER_NOTE = "Concept demo. Sample documents are fictional."
 

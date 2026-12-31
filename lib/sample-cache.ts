@@ -3,6 +3,7 @@ import type { Chunk } from "@/lib/types"
 export type SampleCacheEntry = {
   chunks: Chunk[]
   vectors?: number[][]
+  queryVectors?: Record<string, number[]>
   model: string
   pages: number | null
   charCount: number

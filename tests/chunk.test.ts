@@ -52,6 +52,20 @@ describe("chunkDocument", () => {
     expect(chunks).toHaveLength(5)
   })
 
+  it("treats a short PDF heading as a section label and joins wrapped lines", () => {
+    const chunks = chunkDocument([
+      {
+        page: 2,
+        text: "Working abroad\nStaff may work away from their home region for up to 30 consecutive days in a calendar year.\nThat is the longest single stretch.",
+      },
+    ])
+    expect(chunks).toHaveLength(1)
+    expect(chunks[0]?.heading).toBe("Working abroad")
+    expect(chunks[0]?.text).toContain("30 consecutive days")
+    expect(chunks[0]?.text).toContain("longest single stretch")
+    expect(chunks[0]?.text.includes("\n")).toBe(false)
+  })
+
   it("keeps each Voltline mouse in its own passage", () => {
     const text = readFileSync(path.join(process.cwd(), "data/samples/voltline-catalog.txt"), "utf8")
     const chunks = chunkDocument(text)

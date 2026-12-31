@@ -13,10 +13,9 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#4338CA",
-          color: "#FAF8F3",
+          background: "#07090D",
+          color: "#38BDF8",
           fontSize: 22,
-          fontFamily: "Georgia",
         }}
       >
         C

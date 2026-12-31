@@ -125,6 +125,25 @@ function splitProducts(
   return units
 }
 
+function isHeadingLine(line: string, markdown: boolean): boolean {
+  const trimmed = line.trim()
+  if (!trimmed || markdown) return false
+  if (trimmed.length > 70) return false
+  if (trimmed.split(/\s+/).length > 8) return false
+  if (/[.!?:,;]$/.test(trimmed)) return false
+  if (/^SKU:|^Price:/i.test(trimmed)) return false
+  return true
+}
+
+function joinWrappedLines(lines: string[]): string {
+  return lines
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
 function splitProse(
   full: string,
   ranges: { page?: number; start: number; end: number }[],
@@ -152,30 +171,26 @@ function splitProse(
         index++
         continue
       }
+      if (isHeadingLine(line, markdown)) {
+        heading = line.trim()
+        offset += line.length + 1
+        index++
+        continue
+      }
       const blockStart = offset
       const blockLines: string[] = []
       while (index < lines.length) {
         const current = lines[index] ?? ""
-        if (!current.trim() || /^(#{1,6})\s+/.test(current)) break
+        if (!current.trim() || /^(#{1,6})\s+/.test(current) || isHeadingLine(current, markdown)) break
         blockLines.push(current)
         offset += current.length + 1
         index++
       }
       const raw = blockLines.join("\n")
-      const trimmed = raw.trim()
+      const trimmed = markdown ? raw.trim() : joinWrappedLines(blockLines)
       if (!trimmed) continue
       const lead = raw.length - raw.trimStart().length
       const absolute = range.start + blockStart + lead
-      const looksLikeHeading =
-        !markdown &&
-        blockLines.length === 1 &&
-        trimmed.length <= 70 &&
-        trimmed.split(/\s+/).length <= 8 &&
-        !/[.!?:,;]$/.test(trimmed)
-      if (looksLikeHeading) {
-        heading = trimmed
-        continue
-      }
       units.push({
         text: trimmed,
         charStart: absolute,

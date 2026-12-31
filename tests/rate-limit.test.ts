@@ -70,7 +70,7 @@ describe("rate limit", () => {
     expect(decision.remaining).toBe(19)
   })
 
-  it("returns the no-key banner when chat is disabled", async () => {
+  it("returns a visitor-safe message when chat is disabled", async () => {
     const response = await POST(chatRequest("203.0.113.23"))
     const body = (await response.json()) as { code: string; message: string }
     expect(response.status).toBe(503)

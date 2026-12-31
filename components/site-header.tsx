@@ -4,12 +4,12 @@ import { Badge } from "@/components/ui/badge"
 
 export function SiteHeader() {
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-background/80 px-4 py-3 backdrop-blur sm:px-6">
       <div className="flex min-w-0 items-center gap-2">
-        <Link href="/" className="font-serif text-xl tracking-tight text-foreground">
+        <Link href="/" className="font-heading text-xl tracking-tight text-foreground">
           Citewise
         </Link>
-        <Badge variant="outline" data-testid="concept-badge">
+        <Badge variant="outline" data-testid="concept-badge" className="border-primary/40 text-primary">
           Concept demo
         </Badge>
       </div>
@@ -26,6 +26,18 @@ export function SiteHeader() {
         >
           How it works
         </Link>
+        <Link
+          href="/eval"
+          className="rounded-md px-2 py-1 text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Eval
+        </Link>
+        <a
+          href="https://github.com/sameerzaman15/citewise"
+          className="hidden rounded-md px-2 py-1 text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline"
+        >
+          Source
+        </a>
         <ThemeToggle />
       </nav>
     </header>

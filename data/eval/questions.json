@@ -1,0 +1,96 @@
+{
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "topK": 4,
+  "threshold": 0.32,
+  "notes": "Gold snippets must appear in a retrieved passage. Out-of-scope questions should fall below the score threshold so the model is not called.",
+  "inScope": [
+    {
+      "id": "voltline-travel-mouse",
+      "sampleId": "voltline-catalog",
+      "question": "Which wireless mouse is made for travel?",
+      "gold": "Voltline Trek Travel Mouse"
+    },
+    {
+      "id": "voltline-line-connect",
+      "sampleId": "voltline-catalog",
+      "question": "What does the Voltline Line mouse connect with?",
+      "gold": "braided USB cable"
+    },
+    {
+      "id": "voltline-mouse-without-cable",
+      "sampleId": "voltline-catalog",
+      "question": "mouse without cable",
+      "gold": "wireless mouse",
+      "keywordMustMiss": true
+    },
+    {
+      "id": "voltline-click-price",
+      "sampleId": "voltline-catalog",
+      "question": "How much does the Click keyboard cost?",
+      "gold": "Price: $129"
+    },
+    {
+      "id": "harbor-work-abroad",
+      "sampleId": "harbor-pine-handbook",
+      "question": "Can I work from another country for a month?",
+      "gold": "30 consecutive days"
+    },
+    {
+      "id": "harbor-parental-leave",
+      "sampleId": "harbor-pine-handbook",
+      "question": "How much parental leave do I get?",
+      "gold": "12 weeks of leave"
+    },
+    {
+      "id": "harbor-pto",
+      "sampleId": "harbor-pine-handbook",
+      "question": "How many paid time off days do full-time staff get?",
+      "gold": "20 days per year"
+    },
+    {
+      "id": "tidewatch-status-pages",
+      "sampleId": "tidewatch-help-center",
+      "question": "How do status pages stay updated?",
+      "gold": "every 30 minutes"
+    },
+    {
+      "id": "tidewatch-monitor-fails",
+      "sampleId": "tidewatch-help-center",
+      "question": "What happens when a monitor fails?",
+      "gold": "Two failed checks in a row"
+    },
+    {
+      "id": "tidewatch-regions",
+      "sampleId": "tidewatch-help-center",
+      "question": "How do I pause a monitor during a migration?",
+      "gold": "Pause a monitor"
+    }
+  ],
+  "outOfScope": [
+    {
+      "id": "oos-ceo-color",
+      "sampleId": "harbor-pine-handbook",
+      "question": "What is the CEO's favorite color?"
+    },
+    {
+      "id": "oos-electric-cars",
+      "sampleId": "voltline-catalog",
+      "question": "Does Voltline sell electric cars?"
+    },
+    {
+      "id": "oos-tokyo-office",
+      "sampleId": "harbor-pine-handbook",
+      "question": "What is the studio office address in Tokyo?"
+    },
+    {
+      "id": "oos-capital",
+      "sampleId": "tidewatch-help-center",
+      "question": "What is the capital of France?"
+    },
+    {
+      "id": "oos-recipe",
+      "sampleId": "voltline-catalog",
+      "question": "How do I bake sourdough bread at home?"
+    }
+  ]
+}

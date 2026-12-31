@@ -31,6 +31,7 @@ export type IngestPayload = {
   hash: string
   chunks: Chunk[]
   vectors: number[][] | null
+  queryVectors?: Record<string, number[]>
   embeddingProvider: "openai" | "browser"
   embeddingModel: string
   embeddingDimensions: number

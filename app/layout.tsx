@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google"
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -12,9 +12,9 @@ const inter = Inter({
   variable: "--font-inter",
 })
 
-const sourceSerif = Source_Serif_4({
+const space = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-source-serif",
+  variable: "--font-space",
 })
 
 const jetbrains = JetBrains_Mono({
@@ -27,14 +27,14 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Citewise: chat with your documents",
+    default: "Citewise: citation-grounded document Q&A",
     template: "%s · Citewise",
   },
   description:
-    "Concept demo. Ask a PDF or text file a question and get a streamed answer that cites the passages it used, with similarity scores beside them.",
+    "Portfolio demo. Ask a PDF or text file a question and get a streamed answer that cites the exact passage, similarity score, and page label.",
   applicationName: "Citewise",
   openGraph: {
-    title: "Citewise: chat with your documents",
+    title: "Citewise: citation-grounded document Q&A",
     description:
       "A portfolio demo by Sameer Zaman. Sample documents are fictional. Answers cite the passages they came from.",
     type: "website",
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${sourceSerif.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${inter.variable} ${space.variable} ${jetbrains.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground">
         <ThemeProvider>

@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-const ROOTS = ["app", "components", "lib", "data/samples", "README.md"]
+const ROOTS = ["app", "components", "lib", "data/samples", "data/eval", "README.md"]
 
 function filesIn(target: string): string[] {
   const full = path.join(process.cwd(), target)

@@ -3,7 +3,7 @@ import type { NextConfig } from "next"
 const nextConfig: NextConfig = {
   serverExternalPackages: ["unpdf", "pdfjs-dist", "@huggingface/transformers"],
   outputFileTracingIncludes: {
-    "/api/ingest": ["./data/samples/**/*"],
+    "/api/ingest": ["./data/samples/**/*", "./data/samples/embeddings/**/*"],
   },
   async headers() {
     return [
