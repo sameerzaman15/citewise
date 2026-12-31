@@ -7,7 +7,7 @@ import { formatRate, getEvalResults } from "@/lib/eval-results"
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "How Citewise chunks a document, embeds it, retrieves passages, and cites them. A concept demo by Sameer Zaman.",
+    "How Citewise chunks a document, embeds it, retrieves passages, and cites them.",
 }
 
 const STACK = [
@@ -29,7 +29,7 @@ export default function HowItWorksPage() {
       <h1 className="mt-2 font-heading text-4xl tracking-tight">How Citewise works</h1>
       <p className="mt-3 text-muted-foreground">
         A live document Q&A pipeline built so every answer can be checked against a passage, a score, and a
-        page label. Sample documents are fictional. This page is part of a portfolio demo by Sameer Zaman.
+        page label.
       </p>
 
       <div className="mt-8 rounded-xl border border-border bg-card p-4">
@@ -91,11 +91,10 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="mt-8 space-y-3">
-        <h2 className="font-heading text-2xl">What this demo does not do</h2>
+        <h2 className="font-heading text-2xl">What Citewise does not do</h2>
         <p>
-          Uploads stay in the browser session. There is one document at a time, no accounts, and no OCR for
-          scanned pages. A production build would keep vectors in Postgres with pgvector, re-index when a
-          file changes, search more than one document, and run this eval on every change.
+          Uploads stay in this browser library. There are no accounts, and scanned pages without selectable
+          text are not supported. Citewise does not keep a server-side copy of your files.
         </p>
       </section>
 

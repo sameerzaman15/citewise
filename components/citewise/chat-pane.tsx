@@ -6,7 +6,6 @@ import { toast } from "sonner"
 import { AnswerMarkdown } from "@/components/citewise/answer-markdown"
 import type { SavedRetrieval } from "@/components/citewise/types"
 import { Button } from "@/components/ui/button"
-import { CACHED_ANSWER_NOTE } from "@/lib/copy"
 import { textFromUnknownMessage } from "@/lib/ai/messages"
 import type { UIMessage } from "ai"
 
@@ -122,11 +121,6 @@ export function ChatPane({
               <div className="min-w-0 break-words rounded-lg bg-card px-3 py-2 text-sm shadow-sm ring-1 ring-border [overflow-wrap:anywhere]">
                 <AnswerMarkdown text={text} hits={saved?.semantic ?? []} onCite={(n) => onCite(message.id, n)} />
               </div>
-              {saved?.cachedAnswer ? (
-                <p data-testid="instant-demo-note" className="mt-2 font-mono text-[11px] tracking-wide text-primary">
-                  {CACHED_ANSWER_NOTE}
-                </p>
-              ) : null}
               {saved ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button

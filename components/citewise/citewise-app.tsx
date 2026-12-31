@@ -39,7 +39,7 @@ import {
   MOUSE_QUERY,
   NO_LIVE_ANSWER,
   NOT_FOUND_ANSWER,
-  PORTFOLIO_LINE,
+  SAMPLE_LINE,
   SHOWCASE_QUESTION,
   SHOWCASE_SAMPLE_ID,
   VALUE_PROP,
@@ -545,7 +545,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
           <p className="font-mono text-[11px] tracking-[0.18em] text-primary uppercase">Citation-grounded RAG</p>
           <h1 className="mt-1 font-heading text-2xl tracking-tight sm:text-4xl">Citewise</h1>
           <p className="mt-1 hidden max-w-xl text-sm text-muted-foreground sm:block sm:text-base">{VALUE_PROP}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{PORTFOLIO_LINE}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{SAMPLE_LINE}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button

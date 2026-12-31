@@ -27,18 +27,22 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Citewise: citation-grounded document Q&A",
+    default: "Citewise: ask any document, check every citation",
     template: "%s · Citewise",
   },
   description:
-    "Ask a PDF or text file a question and get a streamed answer that cites the exact passage, similarity score, and page label. Sample documents are fictional.",
+    "Ask any document a question and get a streamed answer that cites the exact passage, similarity score, and page label.",
   applicationName: "Citewise",
   openGraph: {
-    title: "Citewise: citation-grounded document Q&A",
-    description:
-      "A portfolio demo by Sameer Zaman. Sample documents are fictional. Answers cite the passages they came from.",
+    title: "Citewise: ask any document, check every citation",
+    description: "Ask any document a question. Check every citation against the passage, score, and page it came from.",
     type: "website",
     url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Citewise: ask any document, check every citation",
+    description: "Ask any document a question. Check every citation against the passage, score, and page it came from.",
   },
 }
 

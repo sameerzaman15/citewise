@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-31T09:19:45.543Z",
+  "measuredAt": "2026-12-31T10:17:47.916Z",
   "model": "Xenova/all-MiniLM-L6-v2",
   "topK": 4,
   "threshold": 0.32,
@@ -9,14 +9,14 @@
   },
   "metrics": {
     "retrievalHitRate": 1,
-    "hitAt1Rate": 0.8,
-    "meanReciprocalRank": 0.9,
+    "hitAt1Rate": 0.9,
+    "meanReciprocalRank": 0.95,
     "citationSupportRate": 1,
     "refusalAccuracy": 0.8,
     "falseRefusalRate": 0
   },
   "retrievalHits": 10,
-  "hitsAt1": 8,
+  "hitsAt1": 9,
   "citationSupport": 10,
   "correctRefusals": 4,
   "falseRefusals": 0,
@@ -114,7 +114,7 @@
       "hitAt1": true,
       "goldRank": 1,
       "refused": false,
-      "topScore": 0.7520581155336888,
+      "topScore": 0.734213777272073,
       "keywordHits": 0,
       "gold": "20 days per year",
       "topHeading": "Paid time off"
@@ -139,13 +139,13 @@
       "question": "What happens when a monitor fails?",
       "kind": "in-scope",
       "hit": true,
-      "hitAt1": false,
-      "goldRank": 2,
+      "hitAt1": true,
+      "goldRank": 1,
       "refused": false,
-      "topScore": 0.4072754426932414,
+      "topScore": 0.42671732885612057,
       "keywordHits": 0,
       "gold": "Two failed checks in a row",
-      "topHeading": "Billing"
+      "topHeading": "Alerts"
     },
     {
       "id": "tidewatch-regions",
@@ -156,7 +156,7 @@
       "hitAt1": true,
       "goldRank": 1,
       "refused": false,
-      "topScore": 0.40723679714826144,
+      "topScore": 0.3980430589154508,
       "keywordHits": 0,
       "gold": "Pause a monitor",
       "topHeading": "Monitors"
@@ -170,7 +170,7 @@
       "hitAt1": false,
       "goldRank": null,
       "refused": true,
-      "topScore": 0.19116692976623303,
+      "topScore": 0.18415114724491904,
       "keywordHits": 0,
       "topHeading": "Code of conduct"
     },
@@ -196,7 +196,7 @@
       "hitAt1": false,
       "goldRank": null,
       "refused": false,
-      "topScore": 0.38965937701504144,
+      "topScore": 0.425470803365721,
       "keywordHits": 0,
       "topHeading": "Harbor & Pine Studio employee handbook"
     },
@@ -209,7 +209,7 @@
       "hitAt1": false,
       "goldRank": null,
       "refused": true,
-      "topScore": 0.02719545714208621,
+      "topScore": 0.025585479999622514,
       "keywordHits": 0,
       "topHeading": "Alerts"
     },

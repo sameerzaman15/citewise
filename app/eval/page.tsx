@@ -17,8 +17,7 @@ export default function EvalPage() {
       <h1 className="mt-2 font-heading text-4xl tracking-tight">Retrieval and refusal checks</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
         These numbers come from <span className="font-mono text-foreground">pnpm eval</span> on the
-        fictional sample documents, using {evalResults.model}. They are not marketing claims. Last run:{" "}
-        {measured}. Sample documents are fictional.
+        sample documents, using {evalResults.model}. They are not marketing claims. Last run: {measured}.
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -50,7 +49,7 @@ export default function EvalPage() {
         <Metric
           label="Settings"
           value={`k=${evalResults.topK}`}
-          detail={`Threshold ${evalResults.threshold.toFixed(2)} for MiniLM. Scores are cosine similarity, not a fixed demo number.`}
+          detail={`Threshold ${evalResults.threshold.toFixed(2)} for MiniLM. Scores are cosine similarity from the embedding model.`}
         />
       </div>
 

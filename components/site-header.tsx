@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
 export function SiteHeader() {
@@ -10,9 +9,6 @@ export function SiteHeader() {
         <Link href="/" className="font-heading text-xl tracking-tight text-foreground">
           Citewise
         </Link>
-        <Badge variant="outline" data-testid="concept-badge" className="border-primary/40 text-primary">
-          Concept demo
-        </Badge>
       </div>
       <nav className="flex items-center gap-1 sm:gap-2" aria-label="Pages">
         <Link

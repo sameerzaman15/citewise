@@ -1,6 +1,6 @@
 import { APICallError } from "ai"
 import { describe, expect, it } from "vitest"
-import { DEMO_BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
+import { BUSY_MESSAGE, INVALID_KEY_MESSAGE } from "@/lib/copy"
 import {
   isProviderRateLimit,
   messageForModelError,
@@ -24,7 +24,7 @@ describe("provider rate limit errors", () => {
   it("maps a Groq 429 to the busy message", () => {
     const error = rateLimitError()
     expect(isProviderRateLimit(error)).toBe(true)
-    expect(messageForModelError(error)).toBe(DEMO_BUSY_MESSAGE)
+    expect(messageForModelError(error)).toBe(BUSY_MESSAGE)
   })
 
   it("keeps the invalid-key message for 401", () => {
@@ -46,13 +46,13 @@ describe("provider rate limit errors", () => {
       messageFromChatResponse(429, {
         error: { message: "Rate limit reached", code: "rate_limit_exceeded" },
       }),
-    ).toBe(DEMO_BUSY_MESSAGE)
+    ).toBe(BUSY_MESSAGE)
     expect(
       messageFromChatResponse(429, {
         code: "RATE_LIMITED",
-        message: "You've reached the demo limit (20 questions per 10 minutes). Try again in 9 minutes.",
+        message: "You've reached the limit (20 questions per 10 minutes). Try again in 9 minutes.",
       }),
-    ).toContain("demo limit")
-    expect(presentChatError("Rate limit reached for tokens per minute")).toBe(DEMO_BUSY_MESSAGE)
+    ).toContain("20 questions per 10 minutes")
+    expect(presentChatError("Rate limit reached for tokens per minute")).toBe(BUSY_MESSAGE)
   })
 })

@@ -28,7 +28,19 @@ describe("user-facing copy", () => {
     expect(offenders).toEqual([])
   })
 
-  it("does not hardcode the old 0.92 demo score", () => {
+  it("does not use demo, concept, portfolio, prototype, or fictional framing", () => {
+    const pattern = /\b(concept demo|portfolio|fictional|prototype|instant demo)\b/i
+    const offenders: string[] = []
+    for (const root of ROOTS) {
+      for (const file of filesIn(root)) {
+        const text = readFileSync(file, "utf8")
+        if (pattern.test(text)) offenders.push(path.relative(process.cwd(), file))
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("does not hardcode the old 0.92 placeholder score", () => {
     const offenders: string[] = []
     for (const root of ["app", "components", "lib", "README.md"]) {
       for (const file of filesIn(root)) {

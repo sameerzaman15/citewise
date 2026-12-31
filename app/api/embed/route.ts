@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { getPublicStatus, embedQuery, embedTexts } from "@/lib/ai/providers"
+import { INVALID_KEY_MESSAGE } from "@/lib/copy"
 import { enforceRateLimit } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           code: "INVALID_API_KEY",
-          message: "Live answers are unavailable right now. Sample questions still return a cited demo answer.",
+          message: INVALID_KEY_MESSAGE,
         },
         { status: 401 },
       )
