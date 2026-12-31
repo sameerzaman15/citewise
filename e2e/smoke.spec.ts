@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { NO_KEY_BANNER, OCR_ERROR, UNSUPPORTED_TYPE, FILE_TOO_LARGE, SHOWCASE_QUESTION } from "../lib/copy"
+import { CACHED_ANSWER_NOTE, OCR_ERROR, UNSUPPORTED_TYPE, FILE_TOO_LARGE, SHOWCASE_QUESTION } from "../lib/copy"
 
 test("boots with a cited sample answer and keeps retrieval inspectable", async ({ page }) => {
   await page.goto("/")
@@ -22,8 +22,12 @@ test("boots with a cited sample answer and keeps retrieval inspectable", async (
   expect(serialized).not.toMatch(/sk-|gsk_|UPSTASH_REDIS_REST_TOKEN/)
   expect(body.embeddingProvider).toBe("browser")
 
+  await expect(page.getByText("Site owner:")).toHaveCount(0)
+  await expect(page.getByText("OPENAI_API_KEY")).toHaveCount(0)
+  await expect(page.getByText("GROQ_API_KEY")).toHaveCount(0)
+
   if (!body.chatEnabled) {
-    await expect(page.getByTestId("no-key-banner")).toHaveText(NO_KEY_BANNER)
+    await expect(page.getByTestId("instant-demo-note")).toHaveText(CACHED_ANSWER_NOTE)
     await expect(page.getByText("The Voltline Trek Travel Mouse is the wireless mouse made for travel.")).toBeVisible()
     const chat = await page.request.post("/api/chat", {
       data: {

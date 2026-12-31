@@ -1,11 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Pipeline } from "@/components/how-it-works/pipeline"
-import { getPublicStatus } from "@/lib/ai/providers"
 import { COMPARE_EXPLAINER, MOUSE_QUERY } from "@/lib/copy"
 import { formatRate, getEvalResults } from "@/lib/eval-results"
-
-export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -13,8 +10,18 @@ export const metadata: Metadata = {
     "How Citewise chunks a document, embeds it, retrieves passages, and cites them. A concept demo by Sameer Zaman.",
 }
 
+const STACK = [
+  "Next.js",
+  "TypeScript",
+  "Vercel AI SDK",
+  "Groq or OpenAI",
+  "MiniLM",
+  "Transformers.js",
+  "Vitest",
+  "Playwright",
+]
+
 export default function HowItWorksPage() {
-  const status = getPublicStatus()
   const evalResults = getEvalResults()
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
@@ -93,46 +100,18 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-heading text-2xl">What this deployment is using</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-left text-sm">
-            <tbody>
-              <Row label="Chat provider" value={status.llmProvider} />
-              <Row label="Chat model" value={status.llmModel ?? "none"} />
-              <Row label="Answers enabled" value={status.chatEnabled ? "yes" : "no"} />
-              <Row label="OpenAI key set" value={status.hasOpenAIKey ? "yes" : "no"} />
-              <Row label="Groq key set" value={status.hasGroqKey ? "yes" : "no"} />
-              <Row label="Embedding provider" value={status.embeddingProvider} />
-              <Row label="Embedding model" value={status.embeddingModel} />
-              <Row label="Embedding dimensions" value={String(status.embeddingDimensions)} />
-              <Row label="Rate limit store" value={status.rateLimit.backend} />
-              <Row label="Chat limit" value={`${status.rateLimit.chatPer10Min} / 10 min`} />
-              <Row label="Ingest limit" value={`${status.rateLimit.ingestPer10Min} / 10 min`} />
-              <Row label="Embed limit" value={`${status.rateLimit.embedPer10Min} / 10 min`} />
-              <Row
-                label="Daily cap"
-                value={
-                  status.rateLimit.dailyCapActive
-                    ? `${status.rateLimit.dailyRequestCap} chat requests`
-                    : "off until Upstash is set"
-                }
-              />
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">
-          The status route returns booleans and model names only. It never returns key values.
-        </p>
+        <h2 className="font-heading text-2xl">Stack</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {STACK.map((item) => (
+            <li
+              key={item}
+              className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-foreground"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
-  )
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <tr className="border-b border-border last:border-0">
-      <th className="px-3 py-2 font-medium">{label}</th>
-      <td className="px-3 py-2 font-mono text-xs tabular-nums">{value}</td>
-    </tr>
   )
 }

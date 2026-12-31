@@ -1,11 +1,12 @@
 export const NO_KEY_BANNER =
-  "No chat key is set, so sample questions use a cached cited answer. Retrieval, scores, and the keyword comparison still run live. Site owner: add OPENAI_API_KEY or GROQ_API_KEY, then redeploy."
+  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
 
-export const CACHED_ANSWER_NOTE =
-  "Cached demo answer. Live generation is off until a chat key is set."
+export const CACHED_ANSWER_NOTE = "Instant demo answer"
 
-export const FALLBACK_ANSWER_NOTE =
-  "The live model did not answer, so this is the cached demo response for the sample question."
+export const FALLBACK_ANSWER_NOTE = "Instant demo answer"
+
+export const NO_LIVE_ANSWER =
+  "That question needs a live answer. Try one of the sample questions, or ask again in a moment."
 
 export const NOT_FOUND_ANSWER = "I couldn't find that in this document."
 
@@ -17,7 +18,7 @@ export const VALUE_PROP =
   "Ask a document a question. Every answer cites the exact passage, score, and page it came from."
 
 export const INVALID_KEY_MESSAGE =
-  "The configured AI key was rejected. Check the key in your environment variables."
+  "Live answers are unavailable right now. Sample questions still return a cited demo answer."
 
 export const DEMO_BUSY_MESSAGE = "The demo is busy right now. Please try again in a few seconds."
 

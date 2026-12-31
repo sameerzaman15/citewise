@@ -77,7 +77,7 @@ OpenAI only: set `OPENAI_API_KEY`. Chat uses `gpt-5-mini` unless `LLM_MODEL` is 
 
 Groq for chat, browser for embeddings: set `GROQ_API_KEY`. Chat defaults to `openai/gpt-oss-20b`. Embeddings stay in the browser because Groq is not used for vectors here.
 
-No keys at all: the app still builds and deploys. Sample documents load from the shipped index, retrieval works, and sample questions return a cached cited answer.
+No keys at all: the app still builds and deploys. Sample documents load from the shipped index, retrieval works, and sample questions return a cached cited answer labeled Instant demo answer. The public UI never asks visitors to add an API key. Setup stays in this README.
 
 ## Environment variables
 
@@ -123,7 +123,7 @@ pnpm build
 ## Deploy on Vercel
 
 1. Import the repo. The framework is Next.js. Install command is `pnpm install`. Node 24 is set in `engines`.
-2. Leave the keys empty for a retrieval demo with cached sample answers, or add `OPENAI_API_KEY` or `GROQ_API_KEY` for live chat.
+2. Leave the keys empty for a retrieval demo with cached sample answers, or add `OPENAI_API_KEY` or `GROQ_API_KEY` for live chat. After changing keys, redeploy. Visitors never see those setup steps.
 3. Set `NEXT_PUBLIC_SITE_URL` to the deployment URL.
 4. Optional: add Upstash Redis from the Vercel Marketplace and copy `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` into the project env.
 5. Deploy. Do not rename the env vars.

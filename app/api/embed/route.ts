@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           code: "INVALID_API_KEY",
-          message: "The configured AI key was rejected. Check the key in your environment variables.",
+          message: "Live answers are unavailable right now. Sample questions still return a cited demo answer.",
         },
         { status: 401 },
       )

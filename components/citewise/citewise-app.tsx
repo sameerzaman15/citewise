@@ -27,6 +27,7 @@ import { readSampleSession, writeSessionIndex } from "@/lib/client/session-index
 import { findDemoAnswer } from "@/lib/demo-answers"
 import {
   MOUSE_QUERY,
+  NO_LIVE_ANSWER,
   NOT_FOUND_ANSWER,
   PORTFOLIO_LINE,
   SHOWCASE_QUESTION,
@@ -398,7 +399,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       if (!status.chatEnabled) {
         if (answerFromCache(question, saved, true)) return true
         if (!options?.compare) setMobileTab("sources")
-        setError("No cached answer for that question. Retrieval still ran. Add a chat key for live answers.")
+        setError(NO_LIVE_ANSWER)
         return true
       }
       latestRef.current.context = passages.map((hit, index) => ({
@@ -594,7 +595,6 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
           <ChatPane
             messages={chat.messages}
             status={chat.status}
-            chatEnabled={status.chatEnabled}
             error={presentChatError(chat.error?.message)}
             retrievals={retrievals}
             onSubmit={(question) => ask(question)}

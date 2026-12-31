@@ -6,14 +6,13 @@ import { toast } from "sonner"
 import { AnswerMarkdown } from "@/components/citewise/answer-markdown"
 import type { SavedRetrieval } from "@/components/citewise/types"
 import { Button } from "@/components/ui/button"
-import { CACHED_ANSWER_NOTE, NO_KEY_BANNER } from "@/lib/copy"
+import { CACHED_ANSWER_NOTE } from "@/lib/copy"
 import { textFromUnknownMessage } from "@/lib/ai/messages"
 import type { UIMessage } from "ai"
 
 export function ChatPane({
   messages,
   status,
-  chatEnabled,
   error,
   retrievals,
   onSubmit,
@@ -25,7 +24,6 @@ export function ChatPane({
 }: {
   messages: UIMessage[]
   status: "submitted" | "streaming" | "ready" | "error"
-  chatEnabled: boolean
   error: string | null
   retrievals: Record<string, SavedRetrieval>
   onSubmit: (question: string) => Promise<boolean>
@@ -73,14 +71,6 @@ export function ChatPane({
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="Chat">
-      {!chatEnabled ? (
-        <p
-          data-testid="no-key-banner"
-          className="shrink-0 border-b border-border bg-primary/10 px-4 py-3 text-sm leading-relaxed text-foreground"
-        >
-          {NO_KEY_BANNER}
-        </p>
-      ) : null}
       <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border px-3 py-2">
         <Button type="button" variant="ghost" size="sm" onClick={onNew} disabled={messages.length === 0}>
           New chat
@@ -121,7 +111,9 @@ export function ChatPane({
                 <AnswerMarkdown text={text} hits={saved?.semantic ?? []} onCite={(n) => onCite(message.id, n)} />
               </div>
               {saved?.cachedAnswer ? (
-                <p className="mt-2 text-xs text-muted-foreground">{CACHED_ANSWER_NOTE}</p>
+                <p data-testid="instant-demo-note" className="mt-2 font-mono text-[11px] tracking-wide text-primary">
+                  {CACHED_ANSWER_NOTE}
+                </p>
               ) : null}
               {saved ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
