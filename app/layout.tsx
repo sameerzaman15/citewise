@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s · Citewise",
   },
   description:
-    "Portfolio demo. Ask a PDF or text file a question and get a streamed answer that cites the exact passage, similarity score, and page label.",
+    "Ask a PDF or text file a question and get a streamed answer that cites the exact passage, similarity score, and page label. Sample documents are fictional.",
   applicationName: "Citewise",
   openGraph: {
     title: "Citewise: citation-grounded document Q&A",

@@ -1,7 +1,8 @@
 import { Ratelimit } from "@upstash/ratelimit"
 import { Redis } from "@upstash/redis"
 import { dailyCapMessage, rateLimitMessage } from "@/lib/copy"
-import { hasUpstash, rateLimitSettings, type EnvLike } from "@/lib/ai/config"
+import { rateLimitSettings, type EnvLike } from "@/lib/ai/config"
+import { diagnoseUpstash, logUpstashFallback, readUpstashConfig } from "@/lib/upstash"
 
 export type LimitBucket = "chat" | "ingest" | "embed"
 
@@ -65,11 +66,23 @@ let redis: Redis | null = null
 const upstashLimiters = new Map<string, Ratelimit>()
 
 function getRedis(env: EnvLike): Redis | null {
-  if (!hasUpstash(env)) return null
+  const diagnosis = diagnoseUpstash(env)
+  if (!diagnosis.ok) {
+    if (diagnosis.reason !== "missing") {
+      logUpstashFallback(
+        diagnosis.reason === "incomplete"
+          ? "Upstash needs both UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Using in-memory limits."
+          : "UPSTASH_REDIS_REST_URL is not a valid https URL. Using in-memory limits.",
+      )
+    }
+    return null
+  }
+  const config = readUpstashConfig(env)
+  if (!config) return null
   if (!redis) {
     redis = new Redis({
-      url: env.UPSTASH_REDIS_REST_URL!,
-      token: env.UPSTASH_REDIS_REST_TOKEN!,
+      url: config.url,
+      token: config.token,
     })
   }
   return redis
@@ -117,30 +130,38 @@ export async function enforceRateLimit(
   const ip = clientIp(request.headers)
   const windowMs = settings.windowMinutes * 60 * 1000
 
-  if (bucket === "chat" && settings.dailyCapActive) {
-    const daily = getDailyLimiter(settings.dailyRequestCap, env)
-    if (daily) {
-      const result = await daily.limit("global")
-      if (!result.success) {
-        const retryAfterSeconds = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000))
-        return jsonLimit(retryAfterSeconds, dailyCapMessage(), settings.dailyRequestCap, 24 * 60)
+  try {
+    if (bucket === "chat" && settings.dailyCapActive) {
+      const daily = getDailyLimiter(settings.dailyRequestCap, env)
+      if (daily) {
+        const result = await daily.limit("global")
+        if (!result.success) {
+          const retryAfterSeconds = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000))
+          return jsonLimit(retryAfterSeconds, dailyCapMessage(), settings.dailyRequestCap, 24 * 60)
+        }
       }
     }
-  }
 
-  const upstash = getUpstashLimiter(bucket, limit, env)
-  if (upstash) {
-    const result = await upstash.limit(ip)
-    if (!result.success) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000))
-      return jsonLimit(
-        retryAfterSeconds,
-        rateLimitMessage(limit, settings.windowMinutes, retryAfterSeconds, NOUN[bucket]),
-        limit,
-        settings.windowMinutes,
-      )
+    const upstash = getUpstashLimiter(bucket, limit, env)
+    if (upstash) {
+      const result = await upstash.limit(ip)
+      if (!result.success) {
+        const retryAfterSeconds = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000))
+        return jsonLimit(
+          retryAfterSeconds,
+          rateLimitMessage(limit, settings.windowMinutes, retryAfterSeconds, NOUN[bucket]),
+          limit,
+          settings.windowMinutes,
+        )
+      }
+      return null
     }
-    return null
+  } catch (error) {
+    logUpstashFallback(
+      error instanceof Error
+        ? `Upstash request failed (${error.message}). Using in-memory limits.`
+        : "Upstash request failed. Using in-memory limits.",
+    )
   }
 
   const decision = slidingWindowAllow({

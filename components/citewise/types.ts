@@ -14,6 +14,7 @@ export type SavedRetrieval = {
 }
 
 export type ActiveDocument = {
+  id: string
   name: string
   sampleId?: string
   pages: number | null

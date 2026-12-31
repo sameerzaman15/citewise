@@ -23,7 +23,7 @@ export const INVALID_KEY_MESSAGE =
 export const DEMO_BUSY_MESSAGE = "The demo is busy right now. Please try again in a few seconds."
 
 export const PRIVACY_NOTE =
-  "Files are processed in memory for this session and not stored. Don't upload confidential documents."
+  "Files stay in this browser library and are not sent to a Citewise account. Don't upload confidential documents."
 
 export const OCR_ERROR =
   "This PDF has no selectable text. OCR is out of scope for this demo."

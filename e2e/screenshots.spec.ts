@@ -6,7 +6,7 @@ const docs = path.join(process.cwd(), "docs")
 
 test("loads a sample, runs the mouse comparison, and captures screenshots", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
+  await page.goto("/app")
   await expect(page.getByTestId("embedding-model")).toHaveText("Xenova/all-MiniLM-L6-v2", { timeout: 180_000 })
   await expect(page.getByTestId("chunk-count")).not.toHaveText("0")
   await expect(page.getByTestId("semantic-top")).toContainText(/Trek|wireless|Travel/i, { timeout: 180_000 })
@@ -40,8 +40,8 @@ test("loads a sample, runs the mouse comparison, and captures screenshots", asyn
   await expect(page.getByTestId("chunk-count")).not.toHaveText("0")
 
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto("/")
-  await expect(page.getByText("The Voltline Trek Travel Mouse is the wireless mouse made for travel.")).toBeVisible({
+  await page.goto("/app")
+  await expect(page.locator("article").getByText(/Voltline Trek Travel Mouse/).first()).toBeVisible({
     timeout: 180_000,
   })
   await page.getByTestId("mobile-tabs").getByRole("tab", { name: "Sources" }).click()

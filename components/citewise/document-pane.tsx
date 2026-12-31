@@ -46,6 +46,11 @@ export function DocumentPane({
   onQuestion,
   onMouseExample,
   onSelectChunk,
+  library,
+  scope,
+  onScope,
+  onSelectLibrary,
+  onDeleteLibrary,
 }: {
   active: ActiveDocView | null
   activeSampleId?: string
@@ -58,6 +63,11 @@ export function DocumentPane({
   onQuestion: (question: string) => void
   onMouseExample: () => void
   onSelectChunk: (chunkId: string) => void
+  library: { id: string; name: string; kind: "sample" | "upload" }[]
+  scope: "one" | "all"
+  onScope: (scope: "one" | "all") => void
+  onSelectLibrary: (id: string) => void
+  onDeleteLibrary: (id: string) => void
 }) {
   const [dragOver, setDragOver] = useState(false)
   const [view, setView] = useState<"samples" | "source">("source")
@@ -67,8 +77,50 @@ export function DocumentPane({
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:p-4">
       <div>
         <h2 className="font-heading text-lg">Documents</h2>
-        <p className="mt-1 text-sm text-muted-foreground">One document at a time. Samples are fictional.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Library stays in this browser. Samples are fictional.</p>
       </div>
+
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        <button
+          type="button"
+          data-testid="scope-one"
+          className={`rounded-md px-2 py-1 text-sm ${scope === "one" ? "bg-card text-foreground" : "text-muted-foreground"}`}
+          onClick={() => onScope("one")}
+        >
+          This document
+        </button>
+        <button
+          type="button"
+          data-testid="scope-all"
+          className={`rounded-md px-2 py-1 text-sm ${scope === "all" ? "bg-card text-foreground" : "text-muted-foreground"}`}
+          onClick={() => onScope("all")}
+        >
+          All documents
+        </button>
+      </div>
+
+      {library.length > 0 ? (
+        <ul className="grid gap-1" data-testid="document-library">
+          {library.map((item) => (
+            <li key={item.id} className="flex items-center gap-1">
+              <button
+                type="button"
+                className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
+                onClick={() => onSelectLibrary(item.id)}
+              >
+                {item.name}
+              </button>
+              <button
+                type="button"
+                className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => onDeleteLibrary(item.id)}
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {active ? (
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">

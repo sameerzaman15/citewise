@@ -21,6 +21,7 @@ export function ChatPane({
   onNew,
   onCite,
   onOpenSources,
+  onExport,
 }: {
   messages: UIMessage[]
   status: "submitted" | "streaming" | "ready" | "error"
@@ -32,6 +33,7 @@ export function ChatPane({
   onNew: () => void
   onCite: (messageId: string, n: number) => void
   onOpenSources: (messageId: string) => void
+  onExport: () => void
 }) {
   const [draft, setDraft] = useState("")
   const listRef = useRef<HTMLDivElement>(null)
@@ -72,6 +74,16 @@ export function ChatPane({
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="Chat">
       <div className="flex shrink-0 items-center justify-end gap-2 border-b border-border px-3 py-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-export-chat=""
+          onClick={onExport}
+          disabled={messages.length === 0}
+        >
+          Export
+        </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onNew} disabled={messages.length === 0}>
           New chat
         </Button>
