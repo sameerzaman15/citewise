@@ -51,7 +51,14 @@ export function defaultThreshold(model: string): number {
 }
 
 export function hasUpstash(env: EnvLike): boolean {
-  return Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN)
+  const url = env.UPSTASH_REDIS_REST_URL?.trim() ?? ""
+  const token = env.UPSTASH_REDIS_REST_TOKEN?.trim() ?? ""
+  if (!url || !token) return false
+  try {
+    return new URL(url).protocol === "https:"
+  } catch {
+    return false
+  }
 }
 
 export function rateLimitSettings(env: EnvLike): PublicStatus["rateLimit"] {

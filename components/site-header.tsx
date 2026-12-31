@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 
 export function SiteHeader() {
   return (
@@ -15,7 +16,7 @@ export function SiteHeader() {
       </div>
       <nav className="flex items-center gap-1 sm:gap-2" aria-label="Pages">
         <Link
-          href="/"
+          href="/app"
           className="rounded-md px-2 py-1 text-sm text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           App
@@ -38,6 +39,9 @@ export function SiteHeader() {
         >
           Source
         </a>
+        <Button asChild size="sm" className="hidden sm:inline-flex">
+          <Link href="/app">Try it now</Link>
+        </Button>
         <ThemeToggle />
       </nav>
     </header>

@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test"
 import { CACHED_ANSWER_NOTE, OCR_ERROR, UNSUPPORTED_TYPE, FILE_TOO_LARGE, SHOWCASE_QUESTION } from "../lib/copy"
 
 test("boots with a cited sample answer and keeps retrieval inspectable", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/app")
   await expect(page.getByTestId("concept-badge")).toHaveText("Concept demo")
   await expect(page.getByRole("link", { name: "Built by Sameer Zaman" })).toHaveAttribute(
     "href",
     "https://sameer-zaman.vercel.app",
   )
-  await expect(page.getByText("Files are processed in memory for this session and not stored.")).toBeVisible()
+  await expect(page.getByText("Files stay in this browser library")).toBeVisible()
   await expect(page.getByTestId("embedding-model")).toHaveText("Xenova/all-MiniLM-L6-v2", { timeout: 180_000 })
   await expect(page.getByTestId("chunk-count")).not.toHaveText("0")
   await expect(page.getByText(SHOWCASE_QUESTION).first()).toBeVisible()
@@ -41,7 +41,7 @@ test("boots with a cited sample answer and keeps retrieval inspectable", async (
 })
 
 test("rejects the wrong file type, an oversized file, and a text-less PDF", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/app")
   await expect(page.getByTestId("active-doc")).toBeVisible({ timeout: 180_000 })
   await page.getByRole("button", { name: "Samples", exact: true }).click()
 

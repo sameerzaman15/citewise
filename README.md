@@ -57,7 +57,10 @@ This eval measures retrieval and the refusal gate. It does not score live LLM wo
 
 ## Features
 
+- Product landing page, then the app at `/app` with an instant cited answer
+- Browser document library: upload, switch, delete, and search one document or all of them
 - Instant sample indexes, one-click example questions, and a cited answer on first load
+- Keyboard shortcuts, copy answer, and Markdown export
 - Upload PDF, TXT, and MD (4 MB, 50 pages, 200,000 characters)
 - Retrieval panel with real scores, threshold decision, cited badges, and a top-k slider
 - Source pane with highlighted passages that each citation opens
@@ -108,7 +111,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000. The Voltline catalog and the travel-mouse question load on their own.
+Open http://localhost:3000 for the product page, then Try it now. The app at `/app` loads the Voltline catalog and the travel-mouse question on its own. Uploaded files stay in the browser library.
 
 ```bash
 pnpm lint

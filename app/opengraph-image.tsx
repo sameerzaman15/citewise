@@ -19,7 +19,7 @@ export default function OpenGraphImage() {
           padding: "64px",
         }}
       >
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, color: "#38BDF8" }}>CONCEPT DEMO</div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2, color: "#38BDF8" }}>CITATION-GROUNDED Q&A</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 92 }}>Citewise</div>
           <div style={{ display: "flex", marginTop: 16, fontSize: 32, maxWidth: 860, lineHeight: 1.35 }}>

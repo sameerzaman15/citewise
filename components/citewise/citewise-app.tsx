@@ -23,7 +23,17 @@ import { textFromUnknownMessage } from "@/lib/ai/messages"
 import { messageFromChatResponse, presentChatError } from "@/lib/ai/model-error"
 import { parseCitationNumbers } from "@/lib/citations"
 import { embedWithBrowser, ensureBrowserModel, onEmbedEvent } from "@/lib/client/browser-embed"
+import {
+  deleteLibraryDocument,
+  libraryIdForSample,
+  libraryIdForUpload,
+  listLibraryDocuments,
+  saveLibraryDocument,
+  type LibraryDocument,
+} from "@/lib/client/document-library"
 import { readSampleSession, writeSessionIndex } from "@/lib/client/session-index"
+import { exportChatMarkdown } from "@/lib/export-chat"
+import { mergeDocuments } from "@/lib/library-search"
 import { findDemoAnswer } from "@/lib/demo-answers"
 import {
   MOUSE_QUERY,
@@ -44,6 +54,8 @@ type MobileTab = "chat" | "sources" | "document"
 export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) {
   const status = initialStatus
   const [doc, setDoc] = useState<ActiveDocument | null>(null)
+  const [library, setLibrary] = useState<LibraryDocument[]>([])
+  const [scope, setScope] = useState<"one" | "all">("one")
   const [progress, setProgress] = useState<IndexProgress>({
     phase: "idle",
     modelPercent: null,
@@ -66,6 +78,8 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
   const latestRef = useRef({
     context: [] as ContextPassage[],
     doc: null as ActiveDocument | null,
+    library: [] as LibraryDocument[],
+    scope: "one" as "one" | "all",
     topK: 4,
     threshold: defaultThreshold(status.embeddingModel),
     pending: null as SavedRetrieval | null,
@@ -172,6 +186,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       dimensions = embedded.dimensions
     }
     const active: ActiveDocument = {
+      id: sampleId ? libraryIdForSample(sampleId, model) : libraryIdForUpload(payload.hash, model),
       name: payload.name,
       sampleId,
       pages: payload.pages,
@@ -183,6 +198,29 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       indexedMs: performance.now() - started,
       cached: payload.cached,
       hash: payload.hash,
+    }
+    const stored: LibraryDocument = {
+      id: active.id,
+      name: active.name,
+      sampleId,
+      kind: sampleId ? "sample" : "upload",
+      pages: active.pages,
+      chunks: active.chunks,
+      vectors: active.vectors,
+      queryVectors: active.queryVectors,
+      embeddingModel: active.embeddingModel,
+      embeddingDimensions: active.embeddingDimensions,
+      charCount: payload.charCount,
+      hash: active.hash,
+      createdAt: Date.now(),
+    }
+    try {
+      await saveLibraryDocument(stored)
+      const nextLibrary = await listLibraryDocuments()
+      latestRef.current.library = nextLibrary
+      setLibrary(nextLibrary)
+    } catch {
+      // The in-memory document still works if IndexedDB is unavailable.
     }
     writeSessionIndex(
       {
@@ -212,6 +250,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     if (!cached) return false
     const started = performance.now()
     const active: ActiveDocument = {
+      id: libraryIdForSample(sampleId, model),
       name: cached.name,
       sampleId,
       pages: cached.pages,
@@ -299,10 +338,14 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
       }
     }
     const started = performance.now()
+    const searchable =
+      latestRef.current.scope === "all" && latestRef.current.library.length > 0
+        ? mergeDocuments(latestRef.current.library)
+        : { chunks: active.chunks, vectors: active.vectors }
     const store = new VectorStore()
-    store.add(active.chunks.map((chunk, index) => ({ chunk, vector: active.vectors[index] ?? [] })))
+    store.add(searchable.chunks.map((chunk, index) => ({ chunk, vector: searchable.vectors[index] ?? [] })))
     const ranked = store.search(vector, Math.max(k, 2))
-    const keyword = keywordSearch(active.chunks, query)
+    const keyword = keywordSearch(searchable.chunks, query)
     const top = ranked.slice(0, k)
     const passing = top.filter((hit) => hit.score >= minScore)
     const semantic = passing.length > 0 ? top : ranked.slice(0, 2)
@@ -397,7 +440,7 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
         return true
       }
       if (!status.chatEnabled) {
-        if (answerFromCache(question, saved, true)) return true
+        if (latestRef.current.scope === "one" && answerFromCache(question, saved, true)) return true
         if (!options?.compare) setMobileTab("sources")
         setError(NO_LIVE_ANSWER)
         return true
@@ -407,7 +450,10 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
         chunkId: hit.chunk.id,
         text: hit.chunk.text,
         page: hit.chunk.page ?? null,
-        docName: latestRef.current.doc?.name ?? "Document",
+        docName:
+          latestRef.current.scope === "all"
+            ? (mergeDocuments(latestRef.current.library).names[hit.chunk.id] ?? latestRef.current.doc?.name ?? "Document")
+            : (latestRef.current.doc?.name ?? "Document"),
       }))
       latestRef.current.pending = saved
       chatFailedRef.current = false
@@ -454,6 +500,13 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     if (bootedRef.current) return
     bootedRef.current = true
     void (async () => {
+      try {
+        const stored = await listLibraryDocuments()
+        latestRef.current.library = stored
+        setLibrary(stored)
+      } catch {
+        // Start with an empty library if IndexedDB is unavailable.
+      }
       await openSample(SHOWCASE_SAMPLE_ID, () => {
         void ask(SHOWCASE_QUESTION)
       })
@@ -466,6 +519,24 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
     // Boot once on first mount. ask and openSample close over current state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null
+      const typing = target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT")
+      if (event.key === "/" && !typing) {
+        event.preventDefault()
+        document.getElementById("question")?.focus()
+      }
+      if (event.key === "Escape") chat.stop()
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "e") {
+        event.preventDefault()
+        document.querySelector<HTMLButtonElement>("[data-export-chat]")?.click()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [chat])
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -539,7 +610,10 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
                     embeddingModel: doc.embeddingModel,
                     indexedMs: doc.indexedMs,
                     cached: doc.cached,
-                    chunks: doc.chunks,
+                    chunks:
+                      scope === "all" && library.length > 0
+                        ? mergeDocuments(library).chunks
+                        : doc.chunks,
                   }
                 : null
             }
@@ -589,6 +663,49 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
               if (latestRef.current.doc && latestRef.current.doc.sampleId !== "voltline-catalog") guardSwitch(run)
               else run()
             }}
+            library={library.map((item) => ({ id: item.id, name: item.name, kind: item.kind }))}
+            scope={scope}
+            onScope={(next) => {
+              latestRef.current.scope = next
+              setScope(next)
+            }}
+            onSelectLibrary={(id) => {
+              const item = latestRef.current.library.find((entry) => entry.id === id)
+              if (!item) return
+              const active: ActiveDocument = {
+                id: item.id,
+                name: item.name,
+                sampleId: item.sampleId,
+                pages: item.pages,
+                chunks: item.chunks,
+                vectors: item.vectors,
+                queryVectors: item.queryVectors,
+                embeddingModel: item.embeddingModel,
+                embeddingDimensions: item.embeddingDimensions,
+                indexedMs: 0,
+                cached: true,
+                hash: item.hash,
+              }
+              latestRef.current.doc = active
+              setDoc(active)
+              chat.setMessages([])
+              setRetrievals({})
+              setPanel(null)
+            }}
+            onDeleteLibrary={(id) => {
+              void deleteLibraryDocument(id).then(async () => {
+                const next = await listLibraryDocuments()
+                latestRef.current.library = next
+                setLibrary(next)
+                if (latestRef.current.doc?.id === id) {
+                  latestRef.current.doc = null
+                  setDoc(null)
+                  chat.setMessages([])
+                  setRetrievals({})
+                  setPanel(null)
+                }
+              })
+            }}
           />
         </div>
         <div className={mobileTab === "chat" ? "min-h-0 min-w-0 max-lg:h-full max-lg:overflow-hidden border-border lg:block lg:border-x" : "hidden min-h-0 min-w-0 max-lg:h-full max-lg:overflow-hidden lg:block lg:border-x"}>
@@ -634,6 +751,29 @@ export function CitewiseApp({ initialStatus }: { initialStatus: PublicStatus }) 
               const saved = retrievals[messageId]
               if (saved) setPanel(savedToPanel(saved))
               setMobileTab("sources")
+            }}
+            onExport={() => {
+              const markdown = exportChatMarkdown({
+                title: "Citewise chat",
+                documentLabel:
+                  latestRef.current.scope === "all"
+                    ? "All documents in this browser library"
+                    : (latestRef.current.doc?.name ?? "Document"),
+                messages: chat.messages
+                  .map((message) => {
+                    const text = textFromUnknownMessage(message)?.text
+                    if (!text || (message.role !== "user" && message.role !== "assistant")) return null
+                    return { role: message.role, text }
+                  })
+                  .filter((message): message is { role: "user" | "assistant"; text: string } => message !== null),
+              })
+              const blob = new Blob([markdown], { type: "text/markdown" })
+              const url = URL.createObjectURL(blob)
+              const link = document.createElement("a")
+              link.href = url
+              link.download = "citewise-chat.md"
+              link.click()
+              URL.revokeObjectURL(url)
             }}
           />
         </div>
